@@ -18,23 +18,11 @@
   <name>BugTrail</name>
 
   <modules>
+    <module>engine</module>
     <module>server</module>
-    <module>sample-api</module>
   </modules>
 
   <properties>
     <java.version>17</java.version>
   </properties>
-
-  <dependencies>
-    <dependency>
-      <groupId>org.springframework.boot</groupId>
-      <artifactId>spring-boot-starter-web</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>org.springframework.boot</groupId>
-      <artifactId>spring-boot-starter-test</artifactId>
-      <scope>test</scope>
-    </dependency>
-  </dependencies>
 </project>

@@ -99,8 +99,8 @@
           "method": "POST",
           "path": "/loans",
           "body": {
-            "bookId": 1,
-            "studentId": 5
+            "book_id": 1,
+            "student_id": 5
           },
           "expected": {
             "status": 201
@@ -115,8 +115,8 @@
           "method": "POST",
           "path": "/loans",
           "body": {
-            "bookId": 2,
-            "studentId": 5
+            "book_id": 2,
+            "student_id": 5
           },
           "expected": {
             "status": 201
@@ -131,8 +131,8 @@
           "method": "POST",
           "path": "/loans",
           "body": {
-            "bookId": 3,
-            "studentId": 5
+            "book_id": 3,
+            "student_id": 5
           },
           "expected": {
             "status": 201
@@ -160,8 +160,8 @@
           "method": "POST",
           "path": "/loans",
           "body": {
-            "bookId": 4,
-            "studentId": 5
+            "book_id": 4,
+            "student_id": 5
           },
           "expected": {
             "status": 201

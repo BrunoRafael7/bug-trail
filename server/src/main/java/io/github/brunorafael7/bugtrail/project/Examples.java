@@ -3,7 +3,7 @@ package io.github.brunorafael7.bugtrail.project;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.brunorafael7.bugtrail.model.Project;
-import io.github.brunorafael7.bugtrail.model.RunState;
+import io.github.brunorafael7.bugtrail.run.RunState;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;

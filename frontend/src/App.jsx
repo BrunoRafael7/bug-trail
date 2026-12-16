@@ -8,14 +8,13 @@ import RunScreen from './screens/RunScreen.jsx';
 const count = (number, word) => `${number} ${word}${number === 1 ? '' : 's'}`;
 const currentScreen = () => window.location.hash.slice(1);
 
-function stopsOf(state) {
-  const { run } = state;
-  const ran = run.status !== 'idle' && !run.example;
+function stopsOf({ run, ...state }, shownRun) {
+  const ran = run.status !== 'idle';
   return [
     { id: 'api', name: 'API', note: state.apiTitle || 'No file yet', done: Boolean(state.apiTitle && state.settings.baseUrl) },
     { id: 'rules', name: 'Rules', note: count(state.rules.length, 'rule'), done: state.rules.length > 0 },
     { id: 'run', name: 'Run', note: run.status === 'running' ? 'Running' : ran ? count(run.sequences, 'sequence') : 'Not run yet', done: ran && run.status !== 'running' },
-    { id: 'bugs', name: 'Bugs', note: run.example ? 'Example result' : ran ? count(run.bugs.length, 'bug') : 'Nothing yet', done: run.bugs.length > 0 },
+    { id: 'bugs', name: 'Bugs', note: shownRun.example ? 'Example result' : shownRun.status !== 'idle' ? count(shownRun.bugs.length, 'bug') : 'Nothing yet', done: shownRun.bugs.length > 0 },
   ];
 }
 
@@ -24,6 +23,7 @@ export default function App() {
   const [error, setError] = useState('');
   const [screen, setScreen] = useState(currentScreen);
   const [rulesDirty, setRulesDirty] = useState(false);
+  const [openedRun, setOpenedRun] = useState(null); // a previous test or the example
 
   const setRun = useCallback((run) => setState((old) => ({ ...old, run })), []);
   const load = useCallback(() => {
@@ -72,7 +72,8 @@ export default function App() {
     );
   }
 
-  const stops = stopsOf(state);
+  const shownRun = openedRun ?? state.run;
+  const stops = stopsOf(state, shownRun);
   const shown = stops.some((stop) => stop.id === screen) ? screen : 'api';
 
   // Screens stay mounted so that unsaved typing survives a change of screen.
@@ -100,8 +101,8 @@ export default function App() {
         {error && <p className="notice bad" role="alert">{error}</p>}
         <section hidden={shown !== 'api'}><ApiScreen state={state} setState={setState} rulesDirty={rulesDirty} /></section>
         <section hidden={shown !== 'rules'}><RulesScreen state={state} setState={setState} onDirty={setRulesDirty} /></section>
-        <section hidden={shown !== 'run'}><RunScreen state={state} setRun={setRun} rulesDirty={rulesDirty} /></section>
-        <section hidden={shown !== 'bugs'}><BugsScreen run={state.run} setRun={setRun} /></section>
+        <section hidden={shown !== 'run'}><RunScreen state={state} setRun={setRun} openRun={setOpenedRun} rulesDirty={rulesDirty} /></section>
+        <section hidden={shown !== 'bugs'}><BugsScreen run={shownRun} opened={openedRun !== null} openRun={setOpenedRun} /></section>
       </main>
     </>
   );

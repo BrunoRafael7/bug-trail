@@ -3,20 +3,27 @@ package io.github.brunorafael7.bugtrail.run;
 import io.github.brunorafael7.bugtrail.client.ApiClient;
 import io.github.brunorafael7.bugtrail.engine.RunControl;
 import io.github.brunorafael7.bugtrail.model.Bug;
-import io.github.brunorafael7.bugtrail.model.RunState;
-import io.github.brunorafael7.bugtrail.model.RunStatus;
 import java.time.Duration;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataAccessException;
 
-/** Progress of one run. The engine writes to it while the screens read it. */
+/** One run. The engine writes to it while the screens read it. Bugs and the ending are saved. */
 class Run implements RunControl {
 
+    private static final Logger log = LoggerFactory.getLogger(Run.class);
     private static final int RECENT_LIMIT = 30;
 
     private final ApiClient api;
+    private final RunStore store;
+    private final String startedAt = Instant.now().truncatedTo(ChronoUnit.SECONDS).toString();
+    private final long id;
     private final long started = System.nanoTime();
     private final long limit;
     private final Deque<String> recent = new ArrayDeque<>();
@@ -27,8 +34,10 @@ class Run implements RunControl {
     private double seconds;
     private volatile boolean stopRequested;
 
-    Run(ApiClient api, Duration limit) {
+    Run(ApiClient api, RunStore store, Duration limit) {
         this.api = api;
+        this.store = store;
+        this.id = store.start(startedAt);
         this.limit = limit.toNanos();
     }
 
@@ -56,6 +65,7 @@ class Run implements RunControl {
 
     @Override
     public synchronized void reportBug(Bug bug) {
+        store.addBug(id, bug);
         bugs.add(bug);
     }
 
@@ -80,13 +90,19 @@ class Run implements RunControl {
     synchronized RunState snapshot() {
         double time = isRunning() ? elapsed() : seconds;
         return new RunState(
-                status, false, message, sequences, api.calls(), time, List.copyOf(recent), bugs);
+                id, startedAt, status, false, message, sequences, api.calls(), time,
+                List.copyOf(recent), bugs);
     }
 
     private void end(RunStatus newStatus, String newMessage) {
         seconds = elapsed();
         message = newMessage;
         status = newStatus;
+        try {
+            store.finish(snapshot());
+        } catch (DataAccessException e) {
+            log.error("Can't save the end of run {}", id, e);
+        }
     }
 
     private boolean timeIsOver() {

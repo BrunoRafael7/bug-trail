@@ -8,6 +8,7 @@
     "/books": {
       "get": {
         "summary": "List Books",
+        "operationId": "list_books_books_get",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -27,6 +28,25 @@
       },
       "post": {
         "summary": "Add Book",
+        "operationId": "add_book_books_post",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -48,16 +68,6 @@
               }
             }
           },
-          "400": {
-            "description": "Invalid request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            }
-          },
           "401": {
             "content": {
               "application/json": {
@@ -77,20 +87,32 @@
               }
             },
             "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
         }
       }
     },
-    "/books/{bookId}": {
+    "/books/{book_id}": {
       "get": {
         "summary": "Get Book",
+        "operationId": "get_book_books__book_id__get",
         "parameters": [
           {
-            "name": "bookId",
+            "name": "book_id",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "title": "Book Id"
             }
           }
         ],
@@ -105,16 +127,6 @@
               }
             }
           },
-          "400": {
-            "description": "Invalid request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            }
-          },
           "404": {
             "content": {
               "application/json": {
@@ -124,34 +136,52 @@
               }
             },
             "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
         }
       },
       "delete": {
         "summary": "Delete Book",
+        "operationId": "delete_book_books__book_id__delete",
         "parameters": [
           {
-            "name": "bookId",
+            "name": "book_id",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "title": "Book Id"
+            }
+          },
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
             }
           }
         ],
         "responses": {
           "204": {
             "description": "Successful Response"
-          },
-          "400": {
-            "description": "Invalid request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            }
           },
           "401": {
             "content": {
@@ -182,6 +212,16 @@
               }
             },
             "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
         }
       }
@@ -189,6 +229,25 @@
     "/students": {
       "post": {
         "summary": "Add Student",
+        "operationId": "add_student_students_post",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -210,16 +269,6 @@
               }
             }
           },
-          "400": {
-            "description": "Invalid request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            }
-          },
           "401": {
             "content": {
               "application/json": {
@@ -239,20 +288,32 @@
               }
             },
             "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
         }
       }
     },
-    "/students/{studentId}": {
+    "/students/{student_id}": {
       "get": {
         "summary": "Get Student",
+        "operationId": "get_student_students__student_id__get",
         "parameters": [
           {
-            "name": "studentId",
+            "name": "student_id",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "title": "Student Id"
             }
           }
         ],
@@ -263,16 +324,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/StudentOut"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
                 }
               }
             }
@@ -286,20 +337,48 @@
               }
             },
             "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
         }
       }
     },
-    "/students/{studentId}/fine/payment": {
+    "/students/{student_id}/fine/payment": {
       "post": {
         "summary": "Pay Fine",
+        "operationId": "pay_fine_students__student_id__fine_payment_post",
         "parameters": [
           {
-            "name": "studentId",
+            "name": "student_id",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "title": "Student Id"
+            }
+          },
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
             }
           }
         ],
@@ -310,16 +389,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/StudentOut"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
                 }
               }
             }
@@ -343,6 +412,16 @@
               }
             },
             "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
         }
       }
@@ -350,6 +429,25 @@
     "/loans": {
       "post": {
         "summary": "Lend",
+        "operationId": "lend_loans_post",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -371,16 +469,6 @@
               }
             }
           },
-          "400": {
-            "description": "Invalid request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            }
-          },
           "401": {
             "content": {
               "application/json": {
@@ -410,20 +498,48 @@
               }
             },
             "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
         }
       }
     },
-    "/loans/{loanId}/renewal": {
+    "/loans/{loan_id}/renewal": {
       "post": {
         "summary": "Renew",
+        "operationId": "renew_loans__loan_id__renewal_post",
         "parameters": [
           {
-            "name": "loanId",
+            "name": "loan_id",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "title": "Loan Id"
+            }
+          },
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
             }
           }
         ],
@@ -438,16 +554,6 @@
               }
             }
           },
-          "400": {
-            "description": "Invalid request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            }
-          },
           "401": {
             "content": {
               "application/json": {
@@ -477,20 +583,48 @@
               }
             },
             "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
         }
       }
     },
-    "/loans/{loanId}/return": {
+    "/loans/{loan_id}/return": {
       "post": {
         "summary": "Give Back",
+        "operationId": "give_back_loans__loan_id__return_post",
         "parameters": [
           {
-            "name": "loanId",
+            "name": "loan_id",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "title": "Loan Id"
+            }
+          },
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
             }
           }
         ],
@@ -505,16 +639,6 @@
               }
             }
           },
-          "400": {
-            "description": "Invalid request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            }
-          },
           "401": {
             "content": {
               "application/json": {
@@ -544,6 +668,16 @@
               }
             },
             "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
         }
       }
@@ -551,6 +685,25 @@
     "/demo/clock": {
       "post": {
         "summary": "Advance Clock",
+        "operationId": "advance_clock_demo_clock_post",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -572,16 +725,6 @@
               }
             }
           },
-          "400": {
-            "description": "Invalid request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            }
-          },
           "401": {
             "content": {
               "application/json": {
@@ -591,6 +734,16 @@
               }
             },
             "description": "Unauthorized"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
         }
       }
@@ -598,19 +751,28 @@
     "/demo/reset": {
       "post": {
         "summary": "Reset",
+        "operationId": "reset_demo_reset_post",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
         "responses": {
           "204": {
             "description": "Successful Response"
-          },
-          "400": {
-            "description": "Invalid request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            }
           },
           "401": {
             "content": {
@@ -621,6 +783,16 @@
               }
             },
             "description": "Unauthorized"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
         }
       }
@@ -632,16 +804,18 @@
         "properties": {
           "isbn": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "title": "Isbn"
           },
           "title": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "title": "Title"
           },
           "copies": {
             "type": "integer",
             "minimum": 1.0,
-            "maximum": 1000
+            "title": "Copies"
           }
         },
         "type": "object",
@@ -656,21 +830,26 @@
         "properties": {
           "isbn": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "title": "Isbn"
           },
           "title": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "title": "Title"
           },
           "copies": {
             "type": "integer",
-            "minimum": 1.0
+            "minimum": 1.0,
+            "title": "Copies"
           },
           "id": {
-            "type": "integer"
+            "type": "integer",
+            "title": "Id"
           },
           "available": {
-            "type": "integer"
+            "type": "integer",
+            "title": "Available"
           }
         },
         "type": "object",
@@ -688,7 +867,8 @@
           "days": {
             "type": "integer",
             "maximum": 365.0,
-            "minimum": 1.0
+            "minimum": 1.0,
+            "title": "Days"
           }
         },
         "type": "object",
@@ -701,7 +881,8 @@
         "properties": {
           "today": {
             "type": "string",
-            "format": "date"
+            "format": "date",
+            "title": "Today"
           }
         },
         "type": "object",
@@ -713,10 +894,12 @@
       "ErrorOut": {
         "properties": {
           "code": {
-            "type": "string"
+            "type": "string",
+            "title": "Code"
           },
           "message": {
-            "type": "string"
+            "type": "string",
+            "title": "Message"
           }
         },
         "type": "object",
@@ -726,50 +909,71 @@
         ],
         "title": "ErrorOut"
       },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
       "LoanIn": {
         "properties": {
-          "bookId": {
-            "type": "integer"
+          "book_id": {
+            "type": "integer",
+            "title": "Book Id"
           },
-          "studentId": {
-            "type": "integer"
+          "student_id": {
+            "type": "integer",
+            "title": "Student Id"
           }
         },
         "type": "object",
         "required": [
-          "bookId",
-          "studentId"
+          "book_id",
+          "student_id"
         ],
         "title": "LoanIn"
       },
       "LoanOut": {
         "properties": {
-          "bookId": {
-            "type": "integer"
+          "book_id": {
+            "type": "integer",
+            "title": "Book Id"
           },
-          "studentId": {
-            "type": "integer"
+          "student_id": {
+            "type": "integer",
+            "title": "Student Id"
           },
           "id": {
-            "type": "integer"
+            "type": "integer",
+            "title": "Id"
           },
-          "dueDate": {
+          "due_date": {
             "type": "string",
-            "format": "date"
+            "format": "date",
+            "title": "Due Date"
           },
           "renewed": {
-            "type": "boolean"
+            "type": "boolean",
+            "title": "Renewed"
           },
           "returned": {
-            "type": "boolean"
+            "type": "boolean",
+            "title": "Returned"
           }
         },
         "type": "object",
         "required": [
-          "bookId",
-          "studentId",
+          "book_id",
+          "student_id",
           "id",
-          "dueDate",
+          "due_date",
           "renewed",
           "returned"
         ],
@@ -777,38 +981,45 @@
       },
       "ReturnOut": {
         "properties": {
-          "bookId": {
-            "type": "integer"
+          "book_id": {
+            "type": "integer",
+            "title": "Book Id"
           },
-          "studentId": {
-            "type": "integer"
+          "student_id": {
+            "type": "integer",
+            "title": "Student Id"
           },
           "id": {
-            "type": "integer"
+            "type": "integer",
+            "title": "Id"
           },
-          "dueDate": {
+          "due_date": {
             "type": "string",
-            "format": "date"
+            "format": "date",
+            "title": "Due Date"
           },
           "renewed": {
-            "type": "boolean"
+            "type": "boolean",
+            "title": "Renewed"
           },
           "returned": {
-            "type": "boolean"
+            "type": "boolean",
+            "title": "Returned"
           },
-          "fineChargedCents": {
-            "type": "integer"
+          "fine_charged_cents": {
+            "type": "integer",
+            "title": "Fine Charged Cents"
           }
         },
         "type": "object",
         "required": [
-          "bookId",
-          "studentId",
+          "book_id",
+          "student_id",
           "id",
-          "dueDate",
+          "due_date",
           "renewed",
           "returned",
-          "fineChargedCents"
+          "fine_charged_cents"
         ],
         "title": "ReturnOut"
       },
@@ -816,11 +1027,13 @@
         "properties": {
           "registration": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "title": "Registration"
           },
           "name": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "title": "Name"
           }
         },
         "type": "object",
@@ -834,17 +1047,21 @@
         "properties": {
           "registration": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "title": "Registration"
           },
           "name": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "title": "Name"
           },
           "id": {
-            "type": "integer"
+            "type": "integer",
+            "title": "Id"
           },
-          "fineCents": {
-            "type": "integer"
+          "fine_cents": {
+            "type": "integer",
+            "title": "Fine Cents"
           }
         },
         "type": "object",
@@ -852,9 +1069,49 @@
           "registration",
           "name",
           "id",
-          "fineCents"
+          "fine_cents"
         ],
         "title": "StudentOut"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
       }
     }
   }

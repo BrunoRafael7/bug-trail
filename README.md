@@ -1,34 +1,65 @@
 # BugTrail
 
-Some API bugs only appear after several calls in a certain order. BugTrail is
-being built to find them and show the shortest path that reproduces each one.
+BugTrail is being built to find API bugs that only appear after several calls in
+a certain order, and to show the shortest path that reproduces each one.
 
-**Status:** the four screens, the server and the sample API work. The engine that
-explores paths is not built yet. The current one, "Connection check", calls each
-action once and reports only server errors.
+For example, a library allows 3 loans per student. Each call works when tested
+alone, but this sequence fails because the API still counts the returned book:
+
+```
+borrow A, borrow B, borrow C, return B, borrow D
+expected 201, received 409 LOAN_LIMIT
+```
+
+You give it three things: the API's OpenAPI file, its rules and its address. The
+tested API can be written in any language.
+
+**Status: in development.** The screens, the server, the database and the sample
+API work. The engine that explores paths is not built yet. The current one,
+"Connection check", calls each action once and reports only server errors.
+
+## Parts
+
+| Folder | What it is | Built with |
+|---|---|---|
+| `engine/` | Decides what to call and reports bugs. A plain library, without AI or ML. | Java 17 |
+| `server/` | Runs the engine and saves the rules, the test runs and the bugs. | Spring Boot, SQLite |
+| `frontend/` | The four screens: API, Rules, Run and Bugs. | React, Vite |
+| `sample-library-api/` | An invented library API to test. Its rules are in [docs/rules.md](docs/rules.md). | Python, FastAPI |
+
+A second sample API, in Spring Boot, is planned. It will show that the engine
+isn't tied to one API or language.
 
 ## Run it
 
-You need JDK 17 or newer, Maven 3.6.3 or newer, and Node.js 22.12 or newer to
-build the screens.
+You need JDK 17 or newer, Maven 3.6.3 or newer, Python 3.10 or newer, and
+Node.js 22.12 or newer to build the screens.
+
+Build the screens and the server:
 
 ```
 cd frontend
 npm install
 npm run build
 cd ..
-
 mvn package
 ```
 
-Start the sample API in one terminal and BugTrail in another:
+Start the sample API in one terminal:
 
 ```
-java -jar sample-api/target/bugtrail-sample-api-0.1.0.jar
+cd sample-library-api
+python3 -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements-dev.txt
+python -m uvicorn library_api.app:app --port 8001
+```
+
+Start BugTrail in another, from the main folder:
+
+```
 java -jar server/target/bugtrail-server-0.1.0.jar
 ```
-
-In an IDE, run `LibraryApplication` and `BugTrailApplication` instead.
 
 Open http://127.0.0.1:8000 and choose "Load the library example".
 
@@ -38,7 +69,7 @@ Open http://127.0.0.1:8000 and choose "Load the library example".
 |---|---|
 | API | Add the OpenAPI file, the address, the test key and the reset operation. |
 | Rules | Say when each action is allowed, what it changes and which error to expect. |
-| Run | Start or stop a test and follow its progress. |
+| Run | Start or stop a test, follow its progress and open previous tests. |
 | Bugs | See each bug with its path, the expected answer and the received one. Export it to Postman. |
 
 On the Bugs screen, "Show an example result" displays a result written by hand,
@@ -49,21 +80,19 @@ so you can see the format before the engine exists.
 - Only APIs running on this computer can be tested, because tests create and
   delete data.
 - The API file must be OpenAPI 3, in JSON.
-- There is one project at a time, saved in `data/project.json`, inside
-  the folder where the server was started. The test key is
-  stored there as plain text, so don't use a real one.
-- Results are kept in memory and disappear when the server stops.
+- There is one project at a time. It is saved in `bugtrail.db`, in the folder
+  where the server was started. The test key is stored there as plain text, so
+  don't use a real one.
 
 ## Development
 
-- `server/`: the Spring Boot server. The engine is isolated in the `engine`
-  package; see [docs/ENGINE.md](docs/ENGINE.md).
-- `sample-api/`: an invented library API, also in Spring Boot; see
-  [docs/rules.md](docs/rules.md). When its routes change, update
-  `server/src/main/resources/examples/library-openapi.json`. A test compares them.
-- `frontend/`: the screens, in React. `npm run dev` reloads them as you edit,
-  while the server is running.
-- `mvn test` runs the tests of both modules.
+- `mvn test` runs the JUnit tests of the engine and the server.
+- `pytest`, inside `sample-library-api/`, tests the sample API.
+- `npm run dev`, inside `frontend/`, reloads the screens as you edit, while the
+  server is running.
+- To build another engine, read [docs/ENGINE.md](docs/ENGINE.md).
+- After changing the routes of the sample API, run `python export_openapi.py`
+  inside its folder.
 
 The first version of this repository was written with the help of an AI assistant.
 

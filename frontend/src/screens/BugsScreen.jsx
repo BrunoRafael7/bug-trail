@@ -23,13 +23,13 @@ function Step({ step, failed }) {
   );
 }
 
-function Bug({ bug, index }) {
+function Bug({ bug, index, runId }) {
   const [error, setError] = useState('');
 
   async function exportPostman() {
     setError('');
     try {
-      const collection = await call('GET', `/runs/current/bugs/${index}/postman`);
+      const collection = await call('GET', `/runs/${runId}/bugs/${index}/postman`);
       const url = URL.createObjectURL(new Blob([JSON.stringify(collection, null, 2)], { type: 'application/json' }));
       const link = document.createElement('a');
       link.href = url;
@@ -65,13 +65,13 @@ function Bug({ bug, index }) {
   );
 }
 
-export default function BugsScreen({ run, setRun }) {
+export default function BugsScreen({ run, opened, openRun }) {
   const [error, setError] = useState('');
 
   async function showExample() {
     setError('');
     try {
-      setRun(await call('POST', '/runs/example'));
+      openRun(await call('GET', '/runs/example'));
     } catch (problem) {
       setError(problem.message);
     }
@@ -81,7 +81,14 @@ export default function BugsScreen({ run, setRun }) {
   return (
     <div className="narrow">
       <h1>{run.bugs.length ? 'Shortest path to each bug' : tested ? 'No bugs found' : 'No results yet'}</h1>
-      {run.example && <p className="notice"><strong>Example.</strong> {run.message}</p>}
+      {opened && (
+        <p className="notice">
+          {run.example
+            ? <><strong>Example.</strong> {run.message}</>
+            : <>Test from {new Date(run.startedAt).toLocaleString('en', { dateStyle: 'medium', timeStyle: 'short' })}.</>}
+          {' '}<button className="link" onClick={() => openRun(null)}>Show the latest test</button>
+        </p>
+      )}
       {!run.bugs.length && (
         <>
           <p className="lead">{tested ? 'That covers only the sequences that were run. It doesn’t prove the API has no bugs.' : 'Run a test and each bug appears here, with the steps that reproduce it.'}</p>
@@ -92,7 +99,7 @@ export default function BugsScreen({ run, setRun }) {
         </>
       )}
       {error && <p className="notice bad" role="alert">{error}</p>}
-      {run.bugs.map((bug, index) => <Bug key={index} bug={bug} index={index} />)}
+      {run.bugs.map((bug, index) => <Bug key={`${run.id}-${index}`} bug={bug} index={index} runId={run.example ? 'example' : run.id} />)}
     </div>
   );
 }

@@ -1,7 +1,11 @@
 target/
-data/
+*.db
+*.db-journal
 node_modules/
 server/src/main/resources/static/
+__pycache__/
+.pytest_cache/
+.venv/
 .idea/
 *.iml
 .vscode/

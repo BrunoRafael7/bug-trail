@@ -1,8 +1,9 @@
 # The engine
 
-The engine decides which calls to make, judges the answers and reports bugs.
-Everything else (files, address, rules, progress, bugs screen, Postman export)
-already works and doesn't need to change when the engine does.
+The engine decides which calls to make, judges the answers and reports bugs. It
+lives in `engine/`, a plain Java library that doesn't know Spring, the database
+or the screens. The server gives it the project and shows what it reports, so
+those parts don't need to change when the engine does.
 
 ## What exists now
 
@@ -11,9 +12,8 @@ proves the rest of the system works, but it is not the path exploration engine.
 
 ## How to add an engine
 
-1. Create a class in the `engine` package that implements `Engine`.
-2. Put `@Component` on it and remove `@Component` from `ConnectionCheck`. Spring
-   gives the single `Engine` to the rest of the server.
+1. Create a class in `engine/` that implements `Engine`.
+2. Return it from the `engine()` method of `BugTrailApplication`.
 
 `explore(project, api, run)` receives:
 

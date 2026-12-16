@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { call } from '../api.js';
 
 const HEADLINE = {
@@ -15,16 +15,58 @@ function duration(seconds) {
   return `${Math.floor(seconds / 60)} min ${Math.floor(seconds % 60)} s`;
 }
 
-export default function RunScreen({ state, setRun, rulesDirty }) {
+const RESULT = { running: 'Running', finished: 'Finished', stopped: 'Stopped', failed: 'Failed' };
+
+function History({ run, openRun }) {
+  const [runs, setRuns] = useState([]);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (run.status === 'running') return;
+    call('GET', '/runs').then(setRuns, (problem) => setError(problem.message));
+  }, [run.id, run.status]);
+
+  async function open(id) {
+    setError('');
+    try {
+      openRun(await call('GET', `/runs/${id}`));
+      window.location.hash = 'bugs';
+    } catch (problem) {
+      setError(problem.message);
+    }
+  }
+
+  const previous = runs.filter((item) => item.id !== run.id);
+  if (!previous.length && !error) return null;
+  return (
+    <>
+      <h2>Previous tests</h2>
+      {error && <p className="notice bad" role="alert">{error}</p>}
+      <ul className="log history">
+        {previous.map((item) => (
+          <li key={item.id}>
+            <span>{new Date(item.startedAt).toLocaleString('en', { dateStyle: 'medium', timeStyle: 'short' })}</span>
+            <span>{RESULT[item.status]}</span>
+            <span>{item.sequences.toLocaleString('en')} {item.sequences === 1 ? 'sequence' : 'sequences'}</span>
+            <button className="link" onClick={() => open(item.id)}>{item.bugs} {item.bugs === 1 ? 'bug' : 'bugs'}</button>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+export default function RunScreen({ state, setRun, openRun, rulesDirty }) {
   const [minutes, setMinutes] = useState('5');
   const [error, setError] = useState('');
-  const run = state.run.example ? { status: 'idle', bugs: [], recent: [] } : state.run;
+  const { run } = state;
   const running = run.status === 'running';
 
   async function send(path, body) {
     setError('');
     try {
       setRun(await call('POST', path, body));
+      openRun(null);
     } catch (problem) {
       setError(problem.message);
     }
@@ -53,7 +95,7 @@ export default function RunScreen({ state, setRun, rulesDirty }) {
             <label className="inline">Stop after <input type="number" min="1" max="1440" required value={minutes} onChange={(event) => setMinutes(event.target.value)} /> minutes</label>
           </>
         )}
-        {run.bugs.length > 0 && <a href="#bugs">See the bugs</a>}
+        {run.bugs.length > 0 && <a href="#bugs" onClick={() => openRun(null)}>See the bugs</a>}
       </form>
       {rulesDirty && !running && <p className="notice">You have unsaved rules. The test uses the last saved version. <a href="#rules">Review rules</a></p>}
       {error && <p className="notice bad" role="alert">{error}</p>}
@@ -66,6 +108,7 @@ export default function RunScreen({ state, setRun, rulesDirty }) {
           <ol className="log">{run.recent.map((line, index) => <li key={run.sequences - index}>{line}</li>)}</ol>
         </>
       )}
+      <History run={run} openRun={openRun} />
     </div>
   );
 }

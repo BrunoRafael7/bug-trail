@@ -4,7 +4,6 @@ import io.github.brunorafael7.bugtrail.client.ApiClient;
 import io.github.brunorafael7.bugtrail.client.ApiUnavailableException;
 import io.github.brunorafael7.bugtrail.engine.Engine;
 import io.github.brunorafael7.bugtrail.model.Project;
-import io.github.brunorafael7.bugtrail.model.RunState;
 import java.time.Duration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,18 +16,20 @@ public class Runner {
     private static final Logger log = LoggerFactory.getLogger(Runner.class);
 
     private final Engine engine;
+    private final RunStore store;
     private Run current;
-    private RunState example;
 
-    public Runner(Engine engine) {
+    public Runner(Engine engine, RunStore store) {
         this.engine = engine;
+        this.store = store;
+        store.closeInterrupted();
     }
 
+    /** The active run or, when there is none, the latest one. */
     public synchronized RunState snapshot() {
-        if (example != null) {
-            return example;
-        }
-        return current == null ? RunState.IDLE : current.snapshot();
+        return current == null
+                ? store.findLatest().orElse(RunState.IDLE)
+                : current.snapshot();
     }
 
     /** Starts a run, or returns false when one is already active. */
@@ -36,8 +37,7 @@ public class Runner {
         if (isRunning()) {
             return false;
         }
-        Run run = new Run(api, limit);
-        example = null;
+        Run run = new Run(api, store, limit);
         current = run;
         Thread thread = new Thread(() -> work(project, run), "engine");
         thread.setDaemon(true);
@@ -49,15 +49,6 @@ public class Runner {
         if (current != null) {
             current.requestStop();
         }
-    }
-
-    /** Shows a result written by hand, or returns false when a run is active. */
-    public synchronized boolean showExample(RunState state) {
-        if (isRunning()) {
-            return false;
-        }
-        example = state;
-        return true;
     }
 
     private boolean isRunning() {

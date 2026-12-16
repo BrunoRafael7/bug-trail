@@ -62,7 +62,7 @@
     },
     {
       "action": "Renew loan",
-      "operation": "POST /loans/{loanId}/renewal",
+      "operation": "POST /loans/{loan_id}/renewal",
       "allowedWhen": "the loan was never renewed",
       "changes": "due date + 14 days; the loan is renewed",
       "successStatus": 200,
@@ -71,7 +71,7 @@
     },
     {
       "action": "Renew loan",
-      "operation": "POST /loans/{loanId}/renewal",
+      "operation": "POST /loans/{loan_id}/renewal",
       "allowedWhen": "today <= due date",
       "changes": "due date + 14 days; the loan is renewed",
       "successStatus": 200,
@@ -80,7 +80,7 @@
     },
     {
       "action": "Return book",
-      "operation": "POST /loans/{loanId}/return",
+      "operation": "POST /loans/{loan_id}/return",
       "allowedWhen": "the loan is active",
       "changes": "active loans of the student - 1; fine + 100 cents per day late, up to 2000",
       "successStatus": 200,
@@ -89,7 +89,7 @@
     },
     {
       "action": "Delete book",
-      "operation": "DELETE /books/{bookId}",
+      "operation": "DELETE /books/{book_id}",
       "allowedWhen": "active loans of the book = 0",
       "changes": "the book no longer exists",
       "successStatus": 204,

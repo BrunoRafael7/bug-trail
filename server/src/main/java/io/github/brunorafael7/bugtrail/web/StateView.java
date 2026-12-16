@@ -4,7 +4,7 @@ import io.github.brunorafael7.bugtrail.engine.Engine;
 import io.github.brunorafael7.bugtrail.model.ApiSettings;
 import io.github.brunorafael7.bugtrail.model.Project;
 import io.github.brunorafael7.bugtrail.model.Rule;
-import io.github.brunorafael7.bugtrail.model.RunState;
+import io.github.brunorafael7.bugtrail.run.RunState;
 import io.github.brunorafael7.bugtrail.openapi.OpenApiReader;
 import io.github.brunorafael7.bugtrail.openapi.Operation;
 import java.util.List;
