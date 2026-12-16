@@ -1,0 +1,178 @@
+{
+  "status": "finished",
+  "example": true,
+  "message": "This is an example result, written by hand. No test was run.",
+  "bugs": [
+    {
+      "title": "A returned book still counts toward the loan limit",
+      "rule": "Borrow book: active loans of the student < 3",
+      "technique": "Boundary value, with 2 active loans",
+      "setup": [
+        {
+          "label": "Add book A",
+          "method": "POST",
+          "path": "/books",
+          "body": {
+            "isbn": "isbn-A",
+            "title": "Example Book A",
+            "copies": 1
+          },
+          "expected": {
+            "status": 201
+          },
+          "received": {
+            "status": 201,
+            "code": null
+          }
+        },
+        {
+          "label": "Add book B",
+          "method": "POST",
+          "path": "/books",
+          "body": {
+            "isbn": "isbn-B",
+            "title": "Example Book B",
+            "copies": 1
+          },
+          "expected": {
+            "status": 201
+          },
+          "received": {
+            "status": 201,
+            "code": null
+          }
+        },
+        {
+          "label": "Add book C",
+          "method": "POST",
+          "path": "/books",
+          "body": {
+            "isbn": "isbn-C",
+            "title": "Example Book C",
+            "copies": 1
+          },
+          "expected": {
+            "status": 201
+          },
+          "received": {
+            "status": 201,
+            "code": null
+          }
+        },
+        {
+          "label": "Add book D",
+          "method": "POST",
+          "path": "/books",
+          "body": {
+            "isbn": "isbn-D",
+            "title": "Example Book D",
+            "copies": 1
+          },
+          "expected": {
+            "status": 201
+          },
+          "received": {
+            "status": 201,
+            "code": null
+          }
+        },
+        {
+          "label": "Add student",
+          "method": "POST",
+          "path": "/students",
+          "body": {
+            "registration": "demo-1",
+            "name": "Example Student"
+          },
+          "expected": {
+            "status": 201
+          },
+          "received": {
+            "status": 201,
+            "code": null
+          }
+        }
+      ],
+      "path": [
+        {
+          "label": "Borrow book A",
+          "method": "POST",
+          "path": "/loans",
+          "body": {
+            "book_id": 1,
+            "student_id": 5
+          },
+          "expected": {
+            "status": 201
+          },
+          "received": {
+            "status": 201,
+            "code": null
+          }
+        },
+        {
+          "label": "Borrow book B",
+          "method": "POST",
+          "path": "/loans",
+          "body": {
+            "book_id": 2,
+            "student_id": 5
+          },
+          "expected": {
+            "status": 201
+          },
+          "received": {
+            "status": 201,
+            "code": null
+          }
+        },
+        {
+          "label": "Borrow book C",
+          "method": "POST",
+          "path": "/loans",
+          "body": {
+            "book_id": 3,
+            "student_id": 5
+          },
+          "expected": {
+            "status": 201
+          },
+          "received": {
+            "status": 201,
+            "code": null
+          }
+        },
+        {
+          "label": "Return book B",
+          "method": "POST",
+          "path": "/loans/7/return",
+          "body": null,
+          "expected": {
+            "status": 200
+          },
+          "received": {
+            "status": 200,
+            "code": null
+          }
+        },
+        {
+          "label": "Borrow book D",
+          "method": "POST",
+          "path": "/loans",
+          "body": {
+            "book_id": 4,
+            "student_id": 5
+          },
+          "expected": {
+            "status": 201
+          },
+          "received": {
+            "status": 409,
+            "code": "LOAN_LIMIT"
+          }
+        }
+      ],
+      "original_length": 8
+    }
+  ]
+}

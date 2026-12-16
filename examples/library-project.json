@@ -1,0 +1,100 @@
+{
+  "settings": {
+    "base_url": "http://127.0.0.1:8001",
+    "key_header": "X-Api-Key",
+    "key_value": "demo-librarian-key",
+    "reset_operation": "POST /demo/reset"
+  },
+  "rules": [
+    {
+      "action": "Add book",
+      "operation": "POST /books",
+      "allowed_when": "no book has the same ISBN",
+      "changes": "a new book exists",
+      "success_status": 201,
+      "error_status": 409,
+      "error_code": "ISBN_TAKEN"
+    },
+    {
+      "action": "Add student",
+      "operation": "POST /students",
+      "allowed_when": "no student has the same registration",
+      "changes": "a new student exists",
+      "success_status": 201,
+      "error_status": 409,
+      "error_code": "REGISTRATION_TAKEN"
+    },
+    {
+      "action": "Borrow book",
+      "operation": "POST /loans",
+      "allowed_when": "the student has no unpaid fine",
+      "changes": "active loans of the student + 1; due date = today + 14 days",
+      "success_status": 201,
+      "error_status": 409,
+      "error_code": "UNPAID_FINE"
+    },
+    {
+      "action": "Borrow book",
+      "operation": "POST /loans",
+      "allowed_when": "active loans of the student < 3",
+      "changes": "active loans of the student + 1; due date = today + 14 days",
+      "success_status": 201,
+      "error_status": 409,
+      "error_code": "LOAN_LIMIT"
+    },
+    {
+      "action": "Borrow book",
+      "operation": "POST /loans",
+      "allowed_when": "the student doesn't have this book",
+      "changes": "active loans of the student + 1; due date = today + 14 days",
+      "success_status": 201,
+      "error_status": 409,
+      "error_code": "ALREADY_BORROWED"
+    },
+    {
+      "action": "Borrow book",
+      "operation": "POST /loans",
+      "allowed_when": "active loans of the book < copies",
+      "changes": "active loans of the student + 1; due date = today + 14 days",
+      "success_status": 201,
+      "error_status": 409,
+      "error_code": "NO_COPIES"
+    },
+    {
+      "action": "Renew loan",
+      "operation": "POST /loans/{loan_id}/renewal",
+      "allowed_when": "the loan was never renewed",
+      "changes": "due date + 14 days; the loan is renewed",
+      "success_status": 200,
+      "error_status": 409,
+      "error_code": "ALREADY_RENEWED"
+    },
+    {
+      "action": "Renew loan",
+      "operation": "POST /loans/{loan_id}/renewal",
+      "allowed_when": "today <= due date",
+      "changes": "due date + 14 days; the loan is renewed",
+      "success_status": 200,
+      "error_status": 409,
+      "error_code": "LOAN_OVERDUE"
+    },
+    {
+      "action": "Return book",
+      "operation": "POST /loans/{loan_id}/return",
+      "allowed_when": "the loan is active",
+      "changes": "active loans of the student - 1; fine + 100 cents per day late, up to 2000",
+      "success_status": 200,
+      "error_status": 409,
+      "error_code": "ALREADY_RETURNED"
+    },
+    {
+      "action": "Delete book",
+      "operation": "DELETE /books/{book_id}",
+      "allowed_when": "active loans of the book = 0",
+      "changes": "the book no longer exists",
+      "success_status": 204,
+      "error_status": 409,
+      "error_code": "BOOK_ON_LOAN"
+    }
+  ]
+}
