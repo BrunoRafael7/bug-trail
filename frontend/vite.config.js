@@ -3,5 +3,7 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
   plugins: [react()],
+  // Spring Boot serves this folder.
+  build: { outDir: '../server/src/main/resources/static', emptyOutDir: true },
   server: { proxy: { '/api': 'http://127.0.0.1:8000' } },
 });

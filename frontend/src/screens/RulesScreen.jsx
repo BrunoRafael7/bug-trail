@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { call } from '../api.js';
 
 const EMPTY = {
-  action: '', operation: '', allowed_when: '', changes: '',
-  success_status: 200, error_status: 409, error_code: '',
+  action: '', operation: '', allowedWhen: '', changes: '',
+  successStatus: 200, errorStatus: 409, errorCode: '',
 };
 
 let nextKey = 0;
@@ -37,7 +37,7 @@ export default function RulesScreen({ state, setState, onDirty }) {
 
   function add() {
     const last = rows.at(-1);
-    const [row] = withKeys([{ ...EMPTY, action: last?.action ?? '', operation: last?.operation ?? '', success_status: last?.success_status ?? 200 }]);
+    const [row] = withKeys([{ ...EMPTY, action: last?.action ?? '', operation: last?.operation ?? '', successStatus: last?.successStatus ?? 200 }]);
     addedKey.current = row.key;
     setMessage(null);
     setRows([...rows, row]);
@@ -70,7 +70,7 @@ export default function RulesScreen({ state, setState, onDirty }) {
     );
   }
 
-  const known = state.operations.map((op) => op.id);
+  const known = state.operations;
 
   function control(index, field, label, Tag = 'input', extra = {}) {
     const row = rows[index];
@@ -111,12 +111,12 @@ export default function RulesScreen({ state, setState, onDirty }) {
                 ],
               })}
             </div>
-            {control(index, 'allowed_when', 'Allowed when', 'textarea', { rows: 3, placeholder: 'active loans of the student < 3' })}
+            {control(index, 'allowedWhen', 'Allowed when', 'textarea', { rows: 3, placeholder: 'active loans of the student < 3' })}
             {control(index, 'changes', 'What changes', 'textarea', { rows: 3, placeholder: 'active loans of the student + 1' })}
             <div className="answers">
-              {control(index, 'success_status', 'If allowed', 'input', { type: 'number', min: 100, max: 599 })}
-              {control(index, 'error_status', 'If not', 'input', { type: 'number', min: 100, max: 599 })}
-              {control(index, 'error_code', 'Error code', 'input', { placeholder: 'LOAN_LIMIT' })}
+              {control(index, 'successStatus', 'If allowed', 'input', { type: 'number', min: 100, max: 599 })}
+              {control(index, 'errorStatus', 'If not', 'input', { type: 'number', min: 100, max: 599 })}
+              {control(index, 'errorCode', 'Error code', 'input', { placeholder: 'LOAN_LIMIT' })}
             </div>
             <button className="link remove" onClick={() => remove(index)} aria-label={`Remove rule ${index + 1}, ${row.action || 'unnamed'}`}>Remove</button>
           </li>

@@ -48,7 +48,7 @@ function Bug({ bug, index }) {
       <dl className="facts">
         {bug.rule && <div><dt>Rule</dt><dd>{bug.rule}</dd></div>}
         {bug.technique && <div><dt>Technique</dt><dd>{bug.technique}</dd></div>}
-        <div><dt>Path</dt><dd>{bug.original_length > bug.path.length ? `${length}, reduced from ${bug.original_length}` : length}</dd></div>
+        <div><dt>Path</dt><dd>{bug.originalLength > bug.path.length ? `${length}, reduced from ${bug.originalLength}` : length}</dd></div>
       </dl>
       {bug.setup.length > 0 && (
         <details>

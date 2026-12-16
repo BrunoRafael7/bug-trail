@@ -12,7 +12,7 @@ function stopsOf(state) {
   const { run } = state;
   const ran = run.status !== 'idle' && !run.example;
   return [
-    { id: 'api', name: 'API', note: state.api_title || 'No file yet', done: Boolean(state.api_title && state.settings.base_url) },
+    { id: 'api', name: 'API', note: state.apiTitle || 'No file yet', done: Boolean(state.apiTitle && state.settings.baseUrl) },
     { id: 'rules', name: 'Rules', note: count(state.rules.length, 'rule'), done: state.rules.length > 0 },
     { id: 'run', name: 'Run', note: run.status === 'running' ? 'Running' : ran ? count(run.sequences, 'sequence') : 'Not run yet', done: ran && run.status !== 'running' },
     { id: 'bugs', name: 'Bugs', note: run.example ? 'Example result' : ran ? count(run.bugs.length, 'bug') : 'Nothing yet', done: run.bugs.length > 0 },

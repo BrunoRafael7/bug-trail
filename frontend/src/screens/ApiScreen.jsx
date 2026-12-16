@@ -19,6 +19,7 @@ export default function ApiScreen({ state, setState, rulesDirty }) {
     try {
       const next = await call(method, path, body);
       setState(next);
+      setSettings(next.settings);
       setMessage({ text: done });
     } catch (problem) {
       setMessage({ text: problem.message, bad: true });
@@ -42,7 +43,7 @@ export default function ApiScreen({ state, setState, rulesDirty }) {
   }
 
   function loadExample() {
-    if (!askExample && (state.api_title || rulesDirty)) {
+    if (!askExample && (state.apiTitle || rulesDirty)) {
       setAskExample(true);
       return;
     }
@@ -71,35 +72,35 @@ export default function ApiScreen({ state, setState, rulesDirty }) {
         <label htmlFor="openapi">OpenAPI file</label>
         <p className="hint" id="openapi-hint">OpenAPI 3, in JSON. FastAPI serves it at /openapi.json and springdoc at /v3/api-docs.</p>
         <input id="openapi" type="file" accept=".json,application/json" aria-describedby="openapi-hint" onChange={upload} />
-        {state.api_title && <p className="current"><strong>{state.api_title}</strong>, with {state.operations.length} operations</p>}
+        {state.apiTitle && <p className="current"><strong>{state.apiTitle}</strong>, with {state.operations.length} operations</p>}
       </div>
 
       <form onSubmit={(event) => { event.preventDefault(); send('PUT', '/settings', settings, 'Address saved.'); }}>
         <div className="field">
           <label htmlFor="base-url">Address</label>
-          <input id="base-url" value={settings.base_url} onChange={set('base_url')} placeholder="http://127.0.0.1:8001" inputMode="url" required />
+          <input id="base-url" value={settings.baseUrl} onChange={set('baseUrl')} placeholder="http://127.0.0.1:8001" inputMode="url" required />
         </div>
         <div className="pair">
           <div className="field">
             <label htmlFor="key-header">Key header (optional)</label>
-            <input id="key-header" value={settings.key_header} onChange={set('key_header')} placeholder="X-Api-Key" autoComplete="off" />
+            <input id="key-header" value={settings.keyHeader} onChange={set('keyHeader')} placeholder="X-Api-Key" autoComplete="off" />
           </div>
           <div className="field">
             <label htmlFor="key-value">Test key (optional)</label>
-            <input id="key-value" value={settings.key_value} onChange={set('key_value')} autoComplete="off" />
+            <input id="key-value" value={settings.keyValue} onChange={set('keyValue')} autoComplete="off" />
           </div>
         </div>
         <div className="field">
           <label htmlFor="reset">Reset operation</label>
           <p className="hint" id="reset-hint">Called before each sequence, so every one starts with the same data.</p>
-          <select id="reset" value={settings.reset_operation} onChange={set('reset_operation')} aria-describedby="reset-hint">
+          <select id="reset" value={settings.resetOperation} onChange={set('resetOperation')} aria-describedby="reset-hint">
             <option value="">None</option>
-            {state.operations.filter((op) => !op.id.includes('{')).map((op) => <option key={op.id}>{op.id}</option>)}
+            {state.operations.filter((id) => !id.includes('{')).map((id) => <option key={id}>{id}</option>)}
           </select>
         </div>
         <div className="row">
           <button className="primary" disabled={!dirty}>Save address</button>
-          {state.api_title && state.settings.base_url && !dirty && <a href="#rules">Go to rules</a>}
+          {state.apiTitle && state.settings.baseUrl && !dirty && <a href="#rules">Go to rules</a>}
         </div>
       </form>
       {message && <p className={message.bad ? 'notice bad' : 'notice good'} role={message.bad ? 'alert' : 'status'}>{message.text}</p>}

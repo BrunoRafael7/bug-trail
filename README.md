@@ -9,20 +9,26 @@ action once and reports only server errors.
 
 ## Run it
 
-You need Python 3.10 or newer, and Node.js 22 or newer to build the screens.
+You need JDK 17 or newer, Maven 3.6.3 or newer, and Node.js 22.12 or newer to
+build the screens.
 
 ```
-python3 -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements-dev.txt
-
 cd frontend
 npm install
 npm run build
 cd ..
 
-python run.py
+mvn package
 ```
+
+Start the sample API in one terminal and BugTrail in another:
+
+```
+java -jar sample-api/target/bugtrail-sample-api-0.1.0.jar
+java -jar server/target/bugtrail-server-0.1.0.jar
+```
+
+In an IDE, run `LibraryApplication` and `BugTrailApplication` instead.
 
 Open http://127.0.0.1:8000 and choose "Load the library example".
 
@@ -43,19 +49,21 @@ so you can see the format before the engine exists.
 - Only APIs running on this computer can be tested, because tests create and
   delete data.
 - The API file must be OpenAPI 3, in JSON.
-- There is one project at a time, saved in `data/project.json`. The test key is
+- There is one project at a time, saved in `data/project.json`, inside
+  the folder where the server was started. The test key is
   stored there as plain text, so don't use a real one.
 - Results are kept in memory and disappear when the server stops.
 
 ## Development
 
-- `bugtrail/`: the server. The engine is isolated in `bugtrail/engine/`; see
-  [docs/ENGINE.md](docs/ENGINE.md).
+- `server/`: the Spring Boot server. The engine is isolated in the `engine`
+  package; see [docs/ENGINE.md](docs/ENGINE.md).
+- `sample-api/`: an invented library API, also in Spring Boot; see
+  [docs/rules.md](docs/rules.md). When its routes change, update
+  `server/src/main/resources/examples/library-openapi.json`. A test compares them.
 - `frontend/`: the screens, in React. `npm run dev` reloads them as you edit,
-  while `python run.py` is running.
-- `sample_api/`: an invented library API; see [docs/rules.md](docs/rules.md).
-  After changing its routes, run `python scripts/export_openapi.py`.
-- `tests/`: run them with `pytest`.
+  while the server is running.
+- `mvn test` runs the tests of both modules.
 
 The first version of this repository was written with the help of an AI assistant.
 

@@ -8,14 +8,11 @@ export async function call(method, path, body) {
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new Error("BugTrail's server didn't answer. Check that run.py is still running.");
+    throw new Error("BugTrail's server didn't answer. Check that it's still running.");
   }
   const data = await response.json().catch(() => null);
   if (response.ok) return data;
-  const detail = data?.detail;
-  const error = new Error(
-    typeof detail === 'string' ? detail : detail?.message ?? 'Some values are not valid. Check the fields.',
-  );
-  error.problems = detail?.problems ?? [];
+  const error = new Error(data?.problems ? data.message : `BugTrail's server answered ${response.status}. See its log.`);
+  error.problems = data?.problems ?? [];
   throw error;
 }

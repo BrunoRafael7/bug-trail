@@ -1,6 +1,7 @@
-__pycache__/
-.pytest_cache/
-.venv/
-node_modules/
-frontend/dist/
+target/
 data/
+node_modules/
+server/src/main/resources/static/
+.idea/
+*.iml
+.vscode/
